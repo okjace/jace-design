@@ -10,6 +10,7 @@ import DesignPage from './DesignPage';
 import AiHelper from './AiHelper';
 import { Thumb } from './DesignCard';
 import { useCreate } from './useCreate';
+import { desktopImport, videoDesignFromDesktop } from '@/lib/desktopImport';
 
 const TABS = ['All', 'AI', 'Video', 'Docs', 'More kinds', 'Sizes', 'Templates', 'Import', 'Custom size'];
 
@@ -285,6 +286,20 @@ export default function CreateHub() {
     }
   }
 
+  // A video the desktop app was asked to import (from Jace Record, say): make a video design of it.
+  const [importing, setImporting] = useState('');
+  const importStarted = useRef(false);
+  useEffect(() => {
+    const imp = desktopImport();
+    if (!imp || importStarted.current) return;
+    importStarted.current = true;
+    history.replaceState(null, '', '/new');
+    setImporting(`Importing ${imp.name}…`);
+    videoDesignFromDesktop(imp, setImporting)
+      .then(({ title, design }) => { setImporting('Saving…'); return createFrom(title, design); })
+      .catch((e) => { setImporting(''); setMsg(`Could not import ${imp.name}: ${e.message}`); });
+  }, []);
+
   // Paste an image from the clipboard anywhere on the page.
   useEffect(() => {
     const onPaste = (e) => {
@@ -360,6 +375,7 @@ export default function CreateHub() {
       <h1>Create a design</h1>
       <p className="muted">Pick a size, start from a template, import your own files, or set a custom size. You can also drop or paste files anywhere on this page.</p>
       {error || msg ? <div className="notice err">{error || msg}</div> : null}
+      {importing && !busy ? <div className="notice ok">{importing}</div> : null}
       {busy ? <div className="notice ok">Creating your design…</div> : null}
       {drag ? <div className="dropzone">Drop to import ✨</div> : null}
       <div className="ai-banner" onClick={() => setAi('design')}>

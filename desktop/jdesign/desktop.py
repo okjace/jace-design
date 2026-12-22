@@ -165,6 +165,7 @@ def _desktop_entry(exe: Path) -> str:
             f"Icon={APP_ID}\n"
             "Terminal=false\n"
             "Categories=Graphics;Office;\n"
+            "MimeType=x-scheme-handler/jacedesign;\n"
             "Keywords=design;canva;poster;slides;presentation;document;graphics;jace;\n"
             f"StartupWMClass={APP_ID}\n"
             "Actions=uninstall;\n\n"
@@ -428,7 +429,9 @@ def handle_cli(argv) -> bool:
               "  --install            open the setup wizard (AppImage only)\n"
               "  --install --yes      install with default options, no questions\n"
               "  --uninstall          remove menu entry, shortcuts and the installed AppImage\n"
-              "  --uninstall --purge  also delete your sign-in and settings")
+              "  --uninstall --purge  also delete your sign-in and settings\n"
+              "  --import <video>     make a new video design from a video file\n"
+              "                       (also: jacedesign://import?file=<path>)")
         return True
     return False
 

@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QApplication, QDialog, QFileDialog, QLabel, QMain
 
 from jdesign import APP_NAME, APP_VERSION, GITHUB_URL, SITE_URL, desktop, macinstall, updater, wininstall
 from jdesign.config import WEB_DIR, get_setting, set_setting
+from jdesign.ui import importer
 from jdesign.ui.installer import SetupWizard, confirm_uninstall
 from jdesign.ui.tasks import run_task, show_error
 
@@ -378,6 +379,10 @@ def main():
     QApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
     # Qt WebEngine needs this set before the application object exists.
     QApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts)
+    # A video to bring in (jace-design --import <file>): its address scheme must exist before the app does.
+    import_file = importer.file_from_argv(sys.argv[1:])
+    if import_file:
+        importer.register_scheme()
     app = QApplication(sys.argv)
     chromium_flags(app)
     app.setStyle("Fusion")
@@ -415,6 +420,9 @@ def main():
         except OSError:
             pass
     start = next((a for a in argv if a.startswith(SITE_URL)), None)
+    if import_file:
+        importer.install(profile(), SITE_URL)
+        start = importer.start_url(SITE_URL, import_file)
     w = MainWindow(start)
     w.show()
     QTimer.singleShot(4000, lambda: check_for_updates(w, quiet=True))

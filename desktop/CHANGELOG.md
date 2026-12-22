@@ -1,5 +1,11 @@
 # Jace Design desktop — changelog
 
+## 1.1.0
+
+- Other programs can send a video straight into Jace Design: `jace-design --import <video>` (or a
+  `jacedesign://import?file=…` link) opens the Create page and makes a new video design from it, uploaded for
+  you. Jace Record's Edit button in Minecraft uses this.
+
 ## 1.0.1
 
 - Fixed: on some Linux computers (Intel graphics on Wayland) the window stayed empty. The page is now drawn without
